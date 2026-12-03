@@ -1,36 +1,129 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8f6ee"><meta name="description" content="Meet Shelldon and his crew in a cozy, no-loss idle autobattler. Fight reef crabs, earn pearls, and grow your clam crew.">
-<meta property="og:title" content="Clash of Clams"><meta property="og:description" content="A tiny reef adventure. Your clams fight, earn pearls, and always win."><meta property="og:type" content="website"><meta property="og:image" content="share.png">
-<title>Clash of Clams · Battle Reef</title><link rel="icon" href="shell.png"><link rel="preload" href="jersey-10.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="game.css"><script defer src="reef.js"></script><script defer src="game.js"></script>
-</head>
-<body>
-<header class="topbar"><div class="wrap top-inner">
-  <div class="brand"><img src="shell.png" width="48" height="48" alt=""><span>CLASH <small>OF</small> CLAMS</span></div>
-  <nav aria-label="Game tools"><button id="sound" class="tool square" aria-label="Turn sound on" title="Turn sound on"><i data-icon="mute"></i></button><button class="tool" id="help" aria-label="How to play"><i data-icon="book"></i><span>How to play</span></button><button id="share" class="tool share" aria-label="Share game"><i data-icon="share"></i><span>Share game</span></button></nav>
-</div></header>
-<main class="wrap">
-  <div class="battle-heading"><div class="heading-group"><div class="eyebrow"><span class="tiny-lines"></span>IDLE AUTOBATTLER</div><h1>Battle Reef</h1></div>
-  <div class="wallet" aria-label="Pearl balance"><img src="pearl-icon.png" alt=""><div><span class="small-label">PEARLS</span><strong id="balance">30</strong></div></div></div>
-  <section class="cabinet" aria-label="Live battleground">
-    <div class="arena" id="arena">
-      <div class="water-bg"></div><div class="bubbles" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
-      <div class="arena-top"><div class="region"><div class="wave"><i data-icon="flag"></i>WAVE <span id="wave">01</span></div><div class="place" id="place">Sunlit Shoals</div></div><div class="live"><b></b><span id="live-text">Auto-battling</span></div></div>
-      <div class="support support-mage" id="ally1" hidden><img src="pearl.png" alt="Pearl helping Shelldon"></div><div class="support support-guard" id="ally2" hidden><img src="barnacle.png" alt="Barnacle helping Shelldon"></div>
-      <div class="fighter knight"><div class="shadow"></div><div class="figure" id="knight"><img src="shelldon.png" alt="Shelldon, a clam knight with a blue bandana and a sword"></div><div class="tag ally-tag"><span></span>Shelldon</div></div>
-      <div class="fighter rival"><div class="shadow"></div><div class="figure" id="crab"><img src="crab.png" alt="A red reef crab with raised claws"></div><div class="tag rival-tag"><span></span><span id="enemy-name">Reef Crab</span></div><div id="health" class="health" role="progressbar" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="100"><b id="hpbar"></b></div></div>
-      <div class="effects" id="effects" aria-hidden="true"></div><div id="win" class="wave-win" hidden></div>
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Clash of Clams</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=1280 height=720 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <button id="unity-fullscreen-button" type="button" aria-label="Fullscreen"></button>
+        <div id="unity-build-title">Clash of Clams</div>
+      </div>
     </div>
-    <div class="strip"><div class="combat-message"><i data-icon="swords"></i><span id="combat">Shelldon squares up to a Reef Crab.</span></div><div class="battle-controls"><button class="dark-tool" id="speed" aria-label="Battle speed, 1 times" title="Change battle speed"><i data-icon="fast"></i><span>1×</span></button><button class="dark-tool pause-btn" id="pause" aria-label="Pause battle" title="Pause battle"><i data-icon="pause"></i></button></div></div>
-  </section>
-  <section class="crew" aria-labelledby="crew-label">
-    <div class="section-row"><div class="crew-heading"><i data-icon="crew"></i><h2 id="crew-label">Your Crew</h2></div><span class="crew-power"><i data-icon="bolt"></i><strong id="power">3</strong> crew power</span></div>
-    <div class="cards" id="cards"></div>
-  </section>
-  <footer><span><img src="shell.png" alt="">Tiny Gigantic Games</span><span id="save-note"><i data-icon="save"></i>Progress saved on this device</span></footer>
-</main>
-<dialog id="dialog"><div class="dialog-top"><h2 id="dialog-title">How to play</h2><button class="tool square close" title="Close" aria-label="Close"><i data-icon="close"></i></button></div><div id="dialog-content"></div></dialog>
-<div id="toast" role="status"></div>
-</body></html>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      // Modify or remove this function to customize the visually presented
+      // way that non-critical warnings and error messages are presented to the
+      // user.
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/9e6750aa966cade86cbd2b380b27900b.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/d34ae1201987a511520ad2f174b0811c.data.unityweb",
+        frameworkUrl: buildUrl + "/cfdd9eb3525e3f75899b58e1567dc862.framework.js.unityweb",
+        codeUrl: buildUrl + "/e70f40161c9897d2f6430a822df9a6f4.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Clash of Clams",
+        productVersion: "1.0",
+        showBanner: unityShowBanner,
+        // errorHandler: function(err, url, line) {
+        //    alert("error " + err + " occurred at line " + line);
+        //    // Return 'true' if you handled this error and don't want Unity
+        //    // to process it further, 'false' otherwise.
+        //    return true;
+        // },
+      };
+
+      // By default, Unity keeps WebGL canvas render target size matched with
+      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+      // Set this to false if you want to decouple this synchronization from
+      // happening inside the engine, and you would instead like to size up
+      // the canvas DOM size and WebGL render target sizes yourself.
+      // config.matchWebGLToCanvasSize = false;
+
+      // If you would like all file writes inside Unity Application.persistentDataPath
+      // directory to automatically persist so that the contents are remembered when
+      // the user revisits the site the next time, uncomment the following line:
+      // config.autoSyncPersistentDataPath = true;
+      // This autosyncing is currently not the default behavior to avoid regressing
+      // existing user projects that might rely on the earlier manual
+      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
+      // expected to change.
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile device style: fill the whole browser client area with the game canvas:
+
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
+
+
+      }
+
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+              }).then((unityInstance) => {
+                document.querySelector("#unity-loading-bar").style.display = "none";
+                document.querySelector("#unity-fullscreen-button").onclick = () => {
+                  unityInstance.SetFullscreen(1);
+                };
+
+              }).catch((message) => {
+                alert(message);
+              });
+            };
+
+      document.body.appendChild(script);
+
+    </script>
+  </body>
+</html>
