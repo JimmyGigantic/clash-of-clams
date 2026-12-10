@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Clash of Clams</title>
+    <title>Unity Web Player | Clash of Clams</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
   </head>
@@ -19,7 +19,7 @@
       <div id="unity-warning"> </div>
       <div id="unity-footer">
         <div id="unity-logo-title-footer"></div>
-        <button id="unity-fullscreen-button" type="button" aria-label="Fullscreen"></button>
+        <div id="unity-fullscreen-button"></div>
         <div id="unity-build-title">Clash of Clams</div>
       </div>
     </div>
@@ -52,12 +52,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/4f4549e3b90f017c57af65f7b11263f6.loader.js";
+      var loaderUrl = buildUrl + "/ecbc29223ec077c88c218cf6c4ea5b3b.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/44561767984fa05877bc0da0da76fd14.data.unityweb",
-        frameworkUrl: buildUrl + "/39b50e407606591bbf70873f1a668ec3.framework.js.unityweb",
-        codeUrl: buildUrl + "/84026ddc6e8d69cb1beda36c9571f03a.wasm.unityweb",
+        dataUrl: buildUrl + "/489ecf997914b0ef2a3092335709d481.data.unityweb",
+        frameworkUrl: buildUrl + "/3b7d40a0602c25756b69223341f750ad.framework.js.unityweb",
+        codeUrl: buildUrl + "/488b4ac1d83e6b91c0ac81d9ad2ae0d7.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Tiny Gigantic Games",
         productName: "Clash of Clams",
@@ -102,6 +102,10 @@
         // config.devicePixelRatio = 1;
 
 
+      } else {
+        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+        canvas.style.width = "1280px";
+        canvas.style.height = "720px";
       }
 
       document.querySelector("#unity-loading-bar").style.display = "block";
